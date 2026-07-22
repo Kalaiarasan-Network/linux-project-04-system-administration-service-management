@@ -1,0 +1,239 @@
+[kalaiarasan@Kalaimillionaire ~]$ su -
+
+Password: 
+[root@Kalaimillionaire ~]# mkdir -p /service-lab/{packages,services,screenshots}
+[root@Kalaimillionaire ~]# tree /service-lab/
+/service-lab/
+├── packages
+├── screenshots
+└── services
+
+3 directories, 0 files
+[root@Kalaimillionaire ~]# rpm -q httpd
+httpd-2.4.62-4.el9.x86_64
+[root@Kalaimillionaire ~]# rpm -q openssh-server
+openssh-server-8.7p1-45.el9.x86_64
+[root@Kalaimillionaire ~]# dnf list installed httpd
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+Installed Packages
+httpd.x86_64                              2.4.62-4.el9                              @AppStream
+[root@Kalaimillionaire ~]# dnf list installed openssh-server
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+Installed Packages
+openssh-server.x86_64                          8.7p1-45.el9                          @anaconda
+[root@Kalaimillionaire ~]# systemctl list-unit-files --type=service | grep httpd
+httpd.service                              disabled        disabled
+httpd@.service                             disabled        disabled
+[root@Kalaimillionaire ~]# systemctl list-unit-files --type=service | grep sshd
+sshd-keygen@.service                       disabled        disabled
+sshd.service                               enabled         enabled
+sshd@.service                              static          -
+[root@Kalaimillionaire ~]# systemctl status httpd
+○ httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; disabled; preset: disabled)
+     Active: inactive (dead)
+       Docs: man:httpd.service(8)
+
+Jul 21 19:54:13 Kalaimillionaire systemd[1]: Starting The Apache HTTP Server...
+Jul 21 19:54:29 Kalaimillionaire httpd[3067]: AH00558: httpd: Could not reliably determine th>
+Jul 21 19:54:40 Kalaimillionaire httpd[3067]: Server configured, listening on: port 80
+Jul 21 19:54:40 Kalaimillionaire systemd[1]: Started The Apache HTTP Server.
+Jul 21 20:30:30 Kalaimillionaire systemd[1]: Stopping The Apache HTTP Server...
+Jul 21 20:30:31 Kalaimillionaire systemd[1]: httpd.service: Deactivated successfully.
+Jul 21 20:30:31 Kalaimillionaire systemd[1]: Stopped The Apache HTTP Server.
+Jul 21 20:30:31 Kalaimillionaire systemd[1]: httpd.service: Consumed 18.453s CPU time.
+[root@Kalaimillionaire ~]# systemctl enable httpd
+Created symlink /etc/systemd/system/multi-user.target.wants/httpd.service → /usr/lib/systemd/system/httpd.service.
+[root@Kalaimillionaire ~]# systemctl start httpd
+[root@Kalaimillionaire ~]# systemctl status httpd
+● httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset: disabled)
+     Active: active (running) since Wed 2026-07-22 19:13:12 IST; 3s ago
+       Docs: man:httpd.service(8)
+   Main PID: 4108 (httpd)
+     Status: "Started, listening on: port 80"
+      Tasks: 177 (limit: 10711)
+     Memory: 33.8M
+        CPU: 261ms
+     CGroup: /system.slice/httpd.service
+             ├─4108 /usr/sbin/httpd -DFOREGROUND
+             ├─4109 /usr/sbin/httpd -DFOREGROUND
+             ├─4110 /usr/sbin/httpd -DFOREGROUND
+             ├─4111 /usr/sbin/httpd -DFOREGROUND
+             └─4112 /usr/sbin/httpd -DFOREGROUND
+
+Jul 22 19:12:46 Kalaimillionaire systemd[1]: Starting The Apache HTTP Server...
+Jul 22 19:13:02 Kalaimillionaire httpd[4108]: AH00558: httpd: Could not reliably determine th>
+Jul 22 19:13:12 Kalaimillionaire systemd[1]: Started The Apache HTTP Server.
+Jul 22 19:13:12 Kalaimillionaire httpd[4108]: Server configured, listening on: port 80
+[root@Kalaimillionaire ~]# systemctl is-active httpd
+active
+[root@Kalaimillionaire ~]# ps -ef | grep httpd
+root        4108       1  0 19:12 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4109    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4110    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4111    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4112    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+root        4292    4005  0 19:14 pts/0    00:00:00 grep --color=auto httpd
+[root@Kalaimillionaire ~]# ps -aux | grep httpd
+root        4108  0.1  0.6  23360 12272 ?        Ss   19:12   0:00 /usr/sbin/httpd -DFOREGROUND
+apache      4109  0.0  0.2  23016  5112 ?        S    19:13   0:00 /usr/sbin/httpd -DFOREGROUND
+apache      4110  0.0  0.8 1441052 14632 ?       Sl   19:13   0:00 /usr/sbin/httpd -DFOREGROUND
+apache      4111  0.0  1.0 1572188 19468 ?       Sl   19:13   0:00 /usr/sbin/httpd -DFOREGROUND
+apache      4112  0.0  0.6 1441052 11412 ?       Sl   19:13   0:00 /usr/sbin/httpd -DFOREGROUND
+root        4294  0.0  0.1 221664  2304 pts/0    S+   19:14   0:00 grep --color=auto httpd
+[root@Kalaimillionaire ~]# top
+
+top - 19:15:04 up  3:28,  2 users,  load average: 0.14, 0.08, 0.01
+Tasks: 342 total,   1 running, 341 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  5.1 us, 10.3 sy,  0.0 ni, 84.6 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st
+MiB Mem :   1738.9 total,     74.2 free,   1401.5 used,    440.3 buff/cache
+MiB Swap:   2060.0 total,   2043.7 free,     16.2 used.    337.4 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND                
+   4295 root      20   0  226088   4224   3328 R  16.7   0.2   0:00.05 top                    
+   4064 root      20   0       0      0      0 I   5.6   0.0   0:00.23 kworker/0:3-events     
+      1 root      20   0  175440  18380  10976 S   0.0   1.0   0:26.66 systemd                
+      2 root      20   0       0      0      0 S   0.0   0.0   0:00.14 kthreadd               
+      3 root      20   0       0      0      0 S   0.0   0.0   0:00.00 pool_workqueue_        
+      4 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-rcu_g        
+      5 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-sync_        
+      6 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-slub_        
+      7 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-netns        
+      9 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/0:0H-events_h+ 
+     10 root      20   0       0      0      0 I   0.0   0.0   0:00.00 kworker/u512:0-events+ 
+     11 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-mm_pe        
+     12 root      20   0       0      0      0 I   0.0   0.0   0:00.04 kworker/u512:1-netns   
+     13 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_kthre        
+     14 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_rude_        
+     15 root      20   0       0      0      0 I   0.0   0.0   0:00.00 rcu_tasks_trace        
+     16 root      20   0       0      0      0 S   0.0   0.0   0:00.40 ksoftirqd/0            
+     17 root      20   0       0      0      0 I   0.0   0.0   0:02.29 rcu_preempt            
+     18 root      20   0       0      0      0 S   0.0   0.0   0:00.01 rcu_exp_par_gp_        
+     19 root      20   0       0      0      0 S   0.0   0.0   0:00.02 rcu_exp_gp_kthr        
+     20 root      rt   0       0      0      0 S   0.0   0.0   0:00.13 migration/0            
+     21 root     -51   0       0      0      0 S   0.0   0.0   0:00.00 idle_inject/0          
+     23 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/0                
+     24 root      20   0       0      0      0 S   0.0   0.0   0:00.00 cpuhp/1                
+     25 root     -51   0       0      0      0 S   0.0   0.0   0:00.00 idle_inject/1          
+     26 root      rt   0       0      0      0 S   0.0   0.0   0:00.42 migration/1            
+     27 root      20   0       0      0      0 S   0.0   0.0   0:00.53 ksoftirqd/1            
+     29 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/1:0H-events_h+ 
+     35 root      20   0       0      0      0 S   0.0   0.0   0:00.01 kdevtmpfs              
+     36 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-inet_        
+     37 root      20   0       0      0      0 S   0.0   0.0   0:00.02 kauditd                
+     38 root      20   0       0      0      0 S   0.0   0.0   0:00.06 khungtaskd             
+     39 root      20   0       0      0      0 S   0.0   0.0   0:00.00 oom_reaper             
+     40 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-write        
+     41 root      20   0       0      0      0 S   0.0   0.0   0:01.94 kcompactd0             
+     42 root      25   5       0      0      0 S   0.0   0.0   0:00.00 ksmd                   
+     43 root      39  19       0      0      0 S   0.0   0.0   0:01.01 khugepaged             
+     44 root       0 -20       0      0      0 I   0.0   0.0   0:00.00 kworker/R-crypt        
+[root@Kalaimillionaire ~]# pidof httpd
+4112 4111 4110 4109 4108
+[root@Kalaimillionaire ~]# ps -ef | grep httpd
+root        4108       1  0 19:12 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4109    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4110    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4111    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4112    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+root        4299    4005  0 19:15 pts/0    00:00:00 grep --color=auto httpd
+[root@Kalaimillionaire ~]# kill -9 4110
+[root@Kalaimillionaire ~]# ps -ef | grep httpd
+root        4108       1  0 19:12 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4109    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4111    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4112    4108  0 19:13 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+apache      4300    4108  0 19:16 ?        00:00:00 /usr/sbin/httpd -DFOREGROUND
+root        4355    4005  0 19:16 pts/0    00:00:00 grep --color=auto httpd
+[root@Kalaimillionaire ~]# systemctl status httpd
+● httpd.service - The Apache HTTP Server
+     Loaded: loaded (/usr/lib/systemd/system/httpd.service; enabled; preset: disabled)
+     Active: active (running) since Wed 2026-07-22 19:13:12 IST; 3min 18s ago
+       Docs: man:httpd.service(8)
+   Main PID: 4108 (httpd)
+     Status: "Total requests: 5; Idle/Busy workers 100/0;Requests/sec: 0.0253; Bytes served/s>
+      Tasks: 177 (limit: 10711)
+     Memory: 36.1M
+        CPU: 548ms
+     CGroup: /system.slice/httpd.service
+             ├─4108 /usr/sbin/httpd -DFOREGROUND
+             ├─4109 /usr/sbin/httpd -DFOREGROUND
+             ├─4111 /usr/sbin/httpd -DFOREGROUND
+             ├─4112 /usr/sbin/httpd -DFOREGROUND
+             └─4300 /usr/sbin/httpd -DFOREGROUND
+
+Jul 22 19:12:46 Kalaimillionaire systemd[1]: Starting The Apache HTTP Server...
+Jul 22 19:13:02 Kalaimillionaire httpd[4108]: AH00558: httpd: Could not reliably determine th>
+Jul 22 19:13:12 Kalaimillionaire systemd[1]: Started The Apache HTTP Server.
+Jul 22 19:13:12 Kalaimillionaire httpd[4108]: Server configured, listening on: port 80
+[root@Kalaimillionaire ~]# dnf list installed httpd
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+Installed Packages
+httpd.x86_64                              2.4.62-4.el9                              @AppStream
+[root@Kalaimillionaire ~]# dnf search nginx
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+Last metadata expiration check: 56 days, 0:18:35 ago on Wed 27 May 2026 06:58:57 PM IST.
+================================ Name Exactly Matched: nginx =================================
+nginx.x86_64 : A high performance web server and reverse proxy server
+=============================== Name & Summary Matched: nginx ================================
+nginx-all-modules.noarch : A meta package that installs all available Nginx modules
+nginx-core.x86_64 : nginx minimal core
+nginx-filesystem.noarch : The basic directory layout for the Nginx server
+nginx-mod-http-image-filter.x86_64 : Nginx HTTP image filter module
+nginx-mod-http-perl.x86_64 : Nginx HTTP perl module
+nginx-mod-http-xslt-filter.x86_64 : Nginx XSLT module
+nginx-mod-mail.x86_64 : Nginx mail modules
+nginx-mod-stream.x86_64 : Nginx stream modules
+pcp-pmda-nginx.x86_64 : Performance Co-Pilot (PCP) metrics for the Nginx Webserver
+[root@Kalaimillionaire ~]# dnf info httpd
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+BaseOS                                                        0.0  B/s |   0  B     00:00    
+Errors during downloading metadata for repository 'BaseOS':
+  - Curl error (37): Couldn't read a file:// file for file:///mnt/BaseOS/repodata/repomd.xml [Couldn't open file /mnt/BaseOS/repodata/repomd.xml]
+Error: Failed to download metadata for repo 'BaseOS': Cannot download repomd.xml: Cannot download repodata/repomd.xml: All mirrors were tried
+[root@Kalaimillionaire ~]# dnf history
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+ID     | Command line                            | Date and time    | Action(s)      | Altered
+----------------------------------------------------------------------------------------------
+     7 | install tree -y                         | 2026-05-26 16:43 | Install        |    1   
+     6 | install httpd nfs-utils rpcbind -y      | 2026-05-16 19:39 | Install        |   16 EE
+     5 | remove httpd nfs-utils rpcbind -y       | 2026-05-16 19:35 | Removed        |   16 EE
+     4 | install nfs-utils rpcbind -y            | 2026-05-15 11:44 | Install        |    7 E<
+     3 | install httpd -y                        | 2026-05-15 08:09 | Install        |   11 ><
+     2 | remove dhcp-server tree httpd vsftpd -y | 2026-05-07 10:38 | Removed        |    1 > 
+     1 |                                         | 2026-04-21 08:19 | Install        | 1209 EE
+[root@Kalaimillionaire ~]# dnf repolist
+Updating Subscription Management repositories.
+Unable to read consumer identity
+
+This system is not registered with an entitlement server. You can use "rhc" or "subscription-manager" to register.
+
+repo id                                        repo name
+AppStream                                      AppStream
+BaseOS                                         BaseOS
+[root@Kalaimillionaire ~]# 
